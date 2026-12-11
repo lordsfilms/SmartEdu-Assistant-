@@ -1,1 +1,1 @@
-https://raw.githubusercontent.com/luxxuria/harvester/blob/9d75400fb7852422dc3e153f9a7f481d901c4a26/speed_tested.txt
+https://raw.githubusercontent.com/luxxuria/harvester/main/speed_tested.txt
