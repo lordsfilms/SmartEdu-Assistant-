@@ -23,6 +23,8 @@ jobs:
           mkdir -p sources
           curl -fsSL "https://raw.githubusercontent.com/luxxuria/harvester/main/speed_tested.txt" -o sources/source_1.txt
           curl -fsSL "https://raw.githubusercontent.com/luxxuria/harvester/main/ping_tested.txt" -o sources/source_2.txt
+          curl -fsSL "https://github.com/igareck/vpn-configs-for-russia/main/BLACK_SS+All_RUS.txt" -o sources/source_3.txt
+          curl -fsSL "https://github.com/igareck/vpn-configs-for-russia/blob/main/BLACK_VLESS_RUS_mobile.txt" -o sources/source_4.txt
 
       - name: Запуск скрипта отправки
         env:
