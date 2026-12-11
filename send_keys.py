@@ -1,41 +1,107 @@
+import glob
 import json
 import os
 import sys
 import time
 import urllib.error
-import urllib.parse
 import urllib.request
+import uuid
 
 BOT_TOKEN = os.environ.get("BOT_TOKEN")
 CHAT_ID = os.environ.get("CHAT_ID")
-MAX_MESSAGE_LEN = 3800
+OUTPUT_FILE = "vpn_keys.txt"
+
+MAX_KEYS = 200  # None — без ограничения количества ключей
+ALLOWED_PREFIXES = (
+    "vless://",
+    "vmess://",
+    "trojan://",
+    "ss://",
+    "ssr://",
+    "hy2://",
+    "hysteria2://",
+    "tuic://",
+    "wireguard://",
+)  # Оставьте пустым кортежем (), чтобы брать любые непустые строки
+EXCLUDE_KEYWORDS = ("expired", "invalid", "test", "example")
 
 
-def send_telegram_message(text: str, retries: int = 4) -> bool:
+def collect_keys(source_files: list[str]) -> list[str]:
+    result: list[str] = []
+    seen: set[str] = set()
+
+    for path in source_files:
+        if not os.path.exists(path):
+            print(f"Предупреждение: файл {path} не найден, пропускаю.")
+            continue
+
+        with open(path, "r", encoding="utf-8", errors="replace") as f:
+            for raw in f:
+                line = raw.strip()
+                if not line or line in seen:
+                    continue
+
+                lower_line = line.lower()
+                if ALLOWED_PREFIXES and not lower_line.startswith(ALLOWED_PREFIXES):
+                    continue
+
+                if any(word.lower() in lower_line for word in EXCLUDE_KEYWORDS):
+                    continue
+
+                seen.add(line)
+                result.append(line)
+
+                if MAX_KEYS is not None and len(result) >= MAX_KEYS:
+                    return result
+
+    return result
+
+
+def send_telegram_document(file_path: str, caption: str, retries: int = 4) -> bool:
     if not BOT_TOKEN or not CHAT_ID:
         print("Ошибка: не заданы BOT_TOKEN или CHAT_ID в переменных окружения.")
         return False
 
-    url = f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage"
-    payload = {
-        "chat_id": CHAT_ID,
-        "text": text,
-        "disable_web_page_preview": True,
-    }
-    data = urllib.parse.urlencode(payload).encode("utf-8")
+    url = f"https://api.telegram.org/bot{BOT_TOKEN}/sendDocument"
+
+    with open(file_path, "rb") as f:
+        file_bytes = f.read()
 
     for attempt in range(1, retries + 1):
-        req = urllib.request.Request(url, data=data)
+        boundary = f"----WebKitFormBoundary{uuid.uuid4().hex}"
+        crlf = "\r\n"
+
+        body_parts = [
+            f"--{boundary}{crlf}".encode("utf-8"),
+            f'Content-Disposition: form-data; name="chat_id"{crlf}{crlf}'.encode("utf-8"),
+            f"{CHAT_ID}{crlf}".encode("utf-8"),
+            f"--{boundary}{crlf}".encode("utf-8"),
+            f'Content-Disposition: form-data; name="caption"{crlf}{crlf}'.encode("utf-8"),
+            f"{caption}{crlf}".encode("utf-8"),
+            f"--{boundary}{crlf}".encode("utf-8"),
+            f'Content-Disposition: form-data; name="document"; filename="{os.path.basename(file_path)}"{crlf}'.encode("utf-8"),
+            f"Content-Type: text/plain; charset=utf-8{crlf}{crlf}".encode("utf-8"),
+            file_bytes,
+            f"{crlf}--{boundary}--{crlf}".encode("utf-8"),
+        ]
+        payload = b"".join(body_parts)
+
+        req = urllib.request.Request(
+            url,
+            data=payload,
+            headers={"Content-Type": f"multipart/form-data; boundary={boundary}"},
+        )
+
         try:
-            with urllib.request.urlopen(req, timeout=20) as response:
+            with urllib.request.urlopen(req, timeout=30) as response:
                 result = json.loads(response.read().decode("utf-8"))
                 if result.get("ok"):
                     return True
                 print("Ошибка Telegram API:", result)
                 return False
         except urllib.error.HTTPError as e:
-            body = e.read().decode("utf-8", errors="replace")
-            print(f"HTTP ошибка Telegram ({e.code}): {body}")
+            err_body = e.read().decode("utf-8", errors="replace")
+            print(f"HTTP ошибка Telegram ({e.code}): {err_body}")
             if e.code == 429 and attempt < retries:
                 wait_sec = 3 * attempt
                 print(f"Лимит запросов, жду {wait_sec} сек и повторяю...")
@@ -51,56 +117,34 @@ def send_telegram_message(text: str, retries: int = 4) -> bool:
                 continue
             return False
         except Exception as e:
-            print(f"Неожиданная ошибка при отправке запроса: {e}")
+            print(f"Неожиданная ошибка при отправке файла: {e}")
             return False
 
     return False
 
 
-def build_chunks(keys: list[str]) -> list[str]:
-    header = "🔄 Обновление актуальных VPN-ключей!\n\n"
-    chunks: list[str] = []
-    current = header
-
-    for i, key in enumerate(keys, 1):
-        entry = f"🌍 Сервер #{i}:\n{key}\n\n"
-        if len(entry) > MAX_MESSAGE_LEN:
-            entry = entry[:MAX_MESSAGE_LEN]
-
-        if len(current) + len(entry) > MAX_MESSAGE_LEN:
-            chunks.append(current.strip())
-            current = f"🔄 Продолжение списка ключей:\n\n{entry}"
-        else:
-            current += entry
-
-    if current.strip():
-        chunks.append(current.strip())
-
-    return chunks
-
-
 def main():
-    if not os.path.exists("keys.txt"):
-        print("Ошибка: файл keys.txt не найден в корне репозитория.")
+    source_files = sorted(glob.glob("sources/*.txt"))
+    if not source_files and os.path.exists("keys.txt"):
+        source_files = ["keys.txt"]
+
+    if not source_files:
+        print("Ошибка: не найдены исходные файлы с ключами.")
         sys.exit(1)
 
-    with open("keys.txt", "r", encoding="utf-8") as f:
-        keys = [line.strip() for line in f if line.strip()]
-
+    keys = collect_keys(source_files)
     if not keys:
-        print("Ошибка: файл keys.txt пуст.")
+        print("Ошибка: после сбора и фильтрации ключей не осталось.")
         sys.exit(1)
 
-    chunks = build_chunks(keys)
-    for idx, chunk in enumerate(chunks, 1):
-        if not send_telegram_message(chunk):
-            print(f"Не удалось отправить часть {idx} из {len(chunks)}.")
-            sys.exit(1)
-        print(f"Отправлена часть {idx} из {len(chunks)}.")
-        if idx < len(chunks):
-            time.sleep(1.5)
+    with open(OUTPUT_FILE, "w", encoding="utf-8") as f:
+        f.write("\n".join(keys) + "\n")
 
-    print("Все ключи успешно отправлены в Telegram!")
+    caption = f"🔄 Обновление VPN-ключей (.txt)\n📊 Всего ключей: {len(keys)}"
+    if not send_telegram_document(OUTPUT_FILE, caption):
+        sys.exit(1)
+
+    print(f"Файл {OUTPUT_FILE} ({len(keys)} ключей) успешно отправлен в Telegram!")
 
 
 if __name__ == "__main__":
