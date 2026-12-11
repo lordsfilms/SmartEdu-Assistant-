@@ -1,12 +1,14 @@
 import json
 import os
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
 
 BOT_TOKEN = os.environ.get("BOT_TOKEN")
 CHAT_ID = os.environ.get("CHAT_ID")
+MAX_MESSAGE_LEN = 3800
 
 
 def send_telegram_message(text: str) -> bool:
@@ -27,7 +29,6 @@ def send_telegram_message(text: str) -> bool:
         with urllib.request.urlopen(req, timeout=15) as response:
             result = json.loads(response.read().decode("utf-8"))
             if result.get("ok"):
-                print("Сообщение успешно отправлено в Telegram!")
                 return True
             print("Ошибка Telegram API:", result)
             return False
@@ -38,6 +39,28 @@ def send_telegram_message(text: str) -> bool:
     except Exception as e:
         print(f"Ошибка при отправке запроса: {e}")
         return False
+
+
+def build_chunks(keys: list[str]) -> list[str]:
+    header = "🔄 Обновление актуальных VPN-ключей!\n\n"
+    chunks: list[str] = []
+    current = header
+
+    for i, key in enumerate(keys, 1):
+        entry = f"🌍 Сервер #{i}:\n{key}\n\n"
+        if len(entry) > MAX_MESSAGE_LEN:
+            entry = entry[:MAX_MESSAGE_LEN]
+
+        if len(current) + len(entry) > MAX_MESSAGE_LEN:
+            chunks.append(current.strip())
+            current = f"🔄 Продолжение списка ключей:\n\n{entry}"
+        else:
+            current += entry
+
+    if current.strip():
+        chunks.append(current.strip())
+
+    return chunks
 
 
 def main():
@@ -52,21 +75,17 @@ def main():
         print("Ошибка: файл keys.txt пуст.")
         sys.exit(1)
 
-    lines = [
-        "🔄 Обновление актуальных VPN-ключей!",
-        "(Нажмите на ключ, чтобы скопировать)",
-        "",
-    ]
-    for i, key in enumerate(keys, 1):
-        lines.append(f"🌍 Сервер #{i}:")
-        lines.append(key)
-        lines.append("")
+    chunks = build_chunks(keys)
+    for idx, chunk in enumerate(chunks, 1):
+        if not send_telegram_message(chunk):
+            print(f"Не удалось отправить часть {idx} из {len(chunks)}.")
+            sys.exit(1)
+        print(f"Отправлена часть {idx} из {len(chunks)}.")
+        if idx < len(chunks):
+            time.sleep(0.7)
 
-    message = "\n".join(lines).strip()
-    if not send_telegram_message(message):
-        sys.exit(1)
+    print("Все ключи успешно отправлены в Telegram!")
 
 
 if __name__ == "__main__":
     main()
-                     
