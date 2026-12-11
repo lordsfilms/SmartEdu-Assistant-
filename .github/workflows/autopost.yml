@@ -1,0 +1,29 @@
+name: Автопостинг VPN ключей
+
+on:
+  # Запуск по расписанию: каждые 4 часа (в 00:00, 04:00, 08:00, 12:00, 16:00, 20:00 UTC)
+  schedule:
+    - cron: '0 */4 * * *'
+  
+  # Позволяет запустить скрипт вручную кнопкой для проверки
+  workflow_dispatch:
+
+jobs:
+  send-keys:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Скачивание файлов репозитория
+        uses: actions/checkout@v4
+
+      - name: Настройка Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Запуск скрипта отправки
+        env:
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+          CHAT_ID: ${{ secrets.CHAT_ID }}
+        run: python send_keys.py
+        
