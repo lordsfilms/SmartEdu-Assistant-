@@ -11,7 +11,7 @@ BOT_TOKEN = os.environ.get("BOT_TOKEN")
 CHAT_ID = os.environ.get("CHAT_ID")
 OUTPUT_FILE = "vpn_keys.txt"
 
-MAX_KEYS = 200  # None — без ограничения количества ключей
+MAX_KEYS = 1500  # None — без ограничения количества ключей
 ALLOWED_PREFIXES = (
     "vless://",
     "vmess://",
