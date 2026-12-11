@@ -19,7 +19,7 @@ jobs:
           python-version: '3.11'
 
       - name: Скачивание keys.txt из другого репозитория
-        run: curl -fsSL "https://raw.githubusercontent.com/luxxuria/harvester/blob/9d75400fb7852422dc3e153f9a7f481d901c4a26/speed_tested.txt" -o keys.txt
+        run: curl -fsSL "https://raw.githubusercontent.com/luxxuria/harvester/9d75400fb7852422dc3e153f9a7f481d901c4a26/speed_tested.txt" -o keys.txt
 
       - name: Запуск скрипта отправки
         env:
