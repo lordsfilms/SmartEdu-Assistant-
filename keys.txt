@@ -1,6 +1,4 @@
-[
-  {
-   "vless://e31b930a-6d13-44aa-8694-4402cdd8c060@nor90.enterquality.online:2443?alpn=h2%2Chttp%2F1.1&flow=xtls-rprx-vision&fp=firefox&security=tls&sni=nor90.enterquality.online&type=raw#🇳🇴346Mb | HostHatch
+vless://e31b930a-6d13-44aa-8694-4402cdd8c060@nor90.enterquality.online:2443?alpn=h2%2Chttp%2F1.1&flow=xtls-rprx-vision&fp=firefox&security=tls&sni=nor90.enterquality.online&type=raw#🇳🇴346Mb | HostHatch
 vless://106a7dd1-8701-4016-82fb-eb75226390ff@status.kwaratskhelia.top:4443?type=xhttp&security=reality&fp=firefox&pbk=22mH2kO_6Q43slZjf-njD9TMv9xeYMA1P28PzEtqOWo&sni=status.kwaratskhelia.top&path=%2Fapi%2Fv2%2Fsync&mode=stream-one#🇳🇱306Mb | Google
 vless://28777c0f-99be-0001-98de-caa010be8458@81.177.219.10:443?type=raw&security=tls&fp=chrome&sni=lglhxmimbuedtcpovu.fcloudservices.site#🇷🇺277Mb | Kviktel
 vless://696a23e6-12b3-43e6-bdfe-e5c0a9d21242@31.76.109.61:44444?flow=xtls-rprx-vision&security=reality&sni=nd03.stillgrid.net&fp=firefox&pbk=2vftF-6DBvA_YW5FwiSTWamAvZWwNNFmNHCNoQGYxCE&sid=54e6b22bb76580ce#🇳🇱273Mb | AntiDDoS Networks
@@ -50,7 +48,5 @@ vless://a8dffcbf-d83e-4711-8694-3a865c39704f@cdn-nl.theunknows.com:8448?fp=chrom
 vless://0c68b325-5c39-4b0d-b528-cdab82fc767e@84.75.64.122:443?security=reality&flow=xtls-rprx-vision&fp=firefox&pbk=NVkfKQribA_P8Q5kWg2-IEf6VP_FpURKxtz_WvSr1X4&sid=21bd66a6eed6fbff&sni=875527t.de-p2.hopnode.icu#🇩🇪57Mb | dataforest
 vless://ce519fe7-8b39-45bf-b696-329fd74870b8@84.75.64.98:443?type=grpc&security=reality&fp=firefox&pbk=-mhMi9KZasWjBJ5e8QOckaF7lfLC5F6LR0OVddCvDg4&sid=6a77083161571ff5&sni=8746e2g.us14.hopnode.icu&serviceName=05d3b008236c#🇺🇸54Mb | Interserver
 vless://6472ca0f-b882-49df-ac45-bdacfa967198@kz2.menzyla.ru:1443?fp=firefox&pbk=p618kL7bIb6wfK2K2X_rQxJAKXT2IsIcxAZPvlkvKlA&security=reality&sid=f890cf717a&sni=api.filezix.ru&spx=%2FEdD9eQ1LaGOlLBI&type=raw#🇰🇿54Mb | Jsc timeweb
-    https://github.com/luxxuria/harvester/blob/main/speed_tested.txt "
-  }
-]
+    https://github.com/luxxuria/harvester/blob/main/speed_tested.txt
 
